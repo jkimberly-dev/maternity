@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mon Projet Grossesse</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    background: #f2f2f7; color: #1c1c1e; min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar { background: linear-gradient(160deg, #1a1a2e 0%, #3b1fa8 100%); padding: env(safe-area-inset-top, 12px) 16px 0; padding-top: max(env(safe-area-inset-top), 16px); }
+  .topbar-inner { padding: 12px 0 0; }
+  .topbar h1 { font-size: clamp(1.1rem, 5vw, 1.4rem); font-weight: 700; color: white; margin-bottom: 2px; }
+  .topbar p { color: rgba(255,255,255,0.6); font-size: clamp(0.72rem, 3vw, 0.82rem); margin-bottom: 14px; }
+  .salary-bar { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.13); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; width: 100%; }
+  .salary-bar label { color: rgba(255,255,255,0.85); font-size: 0.8rem; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+  .salary-bar input { border: 1.5px solid rgba(255,255,255,0.35); border-radius: 8px; background: rgba(255,255,255,0.18); color: white; padding: 7px 10px; font-size: 1rem; font-weight: 700; flex: 1; min-width: 0; outline: none; text-align: center; -webkit-appearance: none; }
+  .salary-bar span { color: rgba(255,255,255,0.65); font-size: 0.85rem; flex-shrink: 0; }
+  .section-switcher { background: linear-gradient(160deg, #1a1a2e 0%, #3b1fa8 100%); padding: 0 16px; display: flex; gap: 6px; }
+  .section-tab { flex: 1; padding: 10px 8px; border-radius: 10px 10px 0 0; font-size: clamp(0.75rem, 3.5vw, 0.88rem); font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; text-align: center; line-height: 1.3; }
+  .section-tab.finance { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.65); }
+  .section-tab.finance.active { background: #f2f2f7; color: #3b1fa8; }
+  .section-tab.vitamine { background: rgba(255,180,50,0.2); color: rgba(255,210,100,0.9); }
+  .section-tab.vitamine.active { background: #fff7ed; color: #b45309; }
+  .subtabs-wrapper { padding: 0 16px 0; }
+  .subtabs-wrapper.fin-bg { background: linear-gradient(160deg, #1a1a2e 0%, #3b1fa8 100%); }
+  .subtabs-wrapper.vit-bg { background: linear-gradient(160deg, #78350f 0%, #d97706 100%); }
+  .subtabs { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .subtabs::-webkit-scrollbar { display: none; }
+  .subtab { flex-shrink: 0; padding: 7px 12px; border-radius: 8px 8px 0 0; font-size: clamp(0.72rem, 3vw, 0.8rem); font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .subtab .sub-line { font-size: 0.62rem; opacity: 0.75; display: block; margin-top: 1px; }
+  .subtab.fin { color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.1); }
+  .subtab.fin.active { background: #f2f2f7; color: #3b1fa8; }
+  .subtab.vit { color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.15); }
+  .subtab.vit.active { background: #fff7ed; color: #b45309; }
+  .content { padding: 16px 16px max(env(safe-area-inset-bottom), 24px); min-height: 60vh; }
+  .content.fin-bg { background: #f2f2f7; }
+  .content.vit-bg { background: #fff7ed; }
+  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .card { background: white; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); border-left: 4px solid #7c3aed; }
+  .card.green { border-left-color: #10b981; } .card.blue { border-left-color: #3b82f6; } .card.orange { border-left-color: #f59e0b; } .card.pink { border-left-color: #ec4899; }
+  .card-title { font-size: 0.65rem; color: #999; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .card-value { font-size: 1.1rem; font-weight: 700; color: #1c1c1e; }
+  .card-sub { font-size: 0.68rem; color: #bbb; margin-top: 3px; line-height: 1.35; }
+  .chart-section { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); margin-bottom: 14px; overflow: hidden; }
+  .chart-header { margin-bottom: 12px; }
+  .chart-header h2 { font-size: 0.9rem; font-weight: 700; color: #1c1c1e; margin-bottom: 8px; }
+  .legend-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 4px; font-size: 0.68rem; color: #555; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .bars-container { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; }
+  .bars-grid { min-width: 340px; padding: 0 4px; }
+  .phase-header { background: #f4f0ff; border-radius: 6px; padding: 5px 10px; font-size: 0.68rem; font-weight: 700; color: #5b21b6; margin: 8px 0 3px; }
+  .bar-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid #f5f5f5; }
+  .bar-label { width: 62px; font-size: 0.68rem; color: #777; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; background: #efefef; border-radius: 5px; height: 26px; position: relative; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px; display: flex; align-items: center; padding-left: 7px; font-size: 0.65rem; font-weight: 600; color: white; transition: width 0.4s ease; min-width: 2px; white-space: nowrap; overflow: hidden; }
+  .bar-tag { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 0.6rem; background: rgba(0,0,0,0.25); color: white; padding: 1px 4px; border-radius: 3px; white-space: nowrap; }
+  .bar-amount { width: 62px; font-size: 0.72rem; font-weight: 700; color: #1c1c1e; flex-shrink: 0; padding-left: 4px; line-height: 1.2; }
+  .caf-pill { display: block; background: #d1fae5; color: #065f46; border-radius: 4px; font-size: 0.58rem; font-weight: 700; padding: 1px 4px; margin-top: 1px; }
+  .birth-marker { display: flex; align-items: center; gap: 5px; font-size: 0.68rem; color: #7c3aed; font-weight: 700; padding: 5px 0 2px; }
+  .birth-line { flex: 1; height: 1.5px; background: #7c3aed; border-radius: 1px; opacity: 0.3; }
+  .compare-section { background: white; border-radius: 14px; padding: 14px; box-shadow: 0 1px 6px rgba(0,0,0,0.08); margin-bottom: 14px; overflow: hidden; }
+  .compare-section h2 { font-size: 0.9rem; font-weight: 700; color: #1c1c1e; margin-bottom: 10px; }
+  .compare-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; white-space: nowrap; }
+  .compare-table th { background: #f4f0ff; color: #5b21b6; font-weight: 700; padding: 7px 8px; text-align: center; border-bottom: 2px solid #e9e3ff; }
+  .compare-table th:first-child { text-align: left; min-width: 110px; }
+  .compare-table td { padding: 6px 8px; border-bottom: 1px solid #f5f5f5; text-align: center; color: #555; }
+  .compare-table td:first-child { text-align: left; font-weight: 600; color: #1c1c1e; }
+  .compare-table tr.active-row td { background: #fdf8ff; }
+  .compare-table tr.active-row td:first-child { color: #7c3aed; }
+  .highlight { color: #7c3aed; font-weight: 700; }
+  .notes-section { background: #fffbeb; border-radius: 12px; padding: 12px 14px; border: 1px solid #fde68a; font-size: 0.76rem; color: #666; line-height: 1.65; }
+  .notes-section h3 { font-size: 0.82rem; font-weight: 700; color: #d97706; margin-bottom: 6px; }
+  .notes-section ul { padding-left: 14px; }
+  .notes-section li { margin-bottom: 4px; }
+  .vit-intro { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; border: 1px solid #fde68a; }
+  .vit-intro h2 { font-size: 0.95rem; font-weight: 700; color: #92400e; margin-bottom: 5px; }
+  .vit-intro p { font-size: 0.79rem; color: #78350f; line-height: 1.55; }
+  .vit-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+  .vit-card { background: white; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 8px rgba(0,0,0,0.08); border-top: 4px solid #f59e0b; }
+  .vit-card.prenatal { border-top-color: #10b981; } .vit-card.grossesse { border-top-color: #3b82f6; } .vit-card.both { border-top-color: #8b5cf6; }
+  .vit-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .vit-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .vit-icon.prenatal-bg { background: #d1fae5; } .vit-icon.grossesse-bg { background: #dbeafe; } .vit-icon.both-bg { background: #ede9fe; } .vit-icon.orange-bg { background: #fef3c7; }
+  .vit-name { font-size: 0.92rem; font-weight: 700; color: #1c1c1e; }
+  .vit-dose { font-size: 0.7rem; color: #999; margin-top: 1px; }
+  .vit-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .vit-tag { font-size: 0.65rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+  .vit-tag.avant { background: #d1fae5; color: #065f46; } .vit-tag.pendant { background: #dbeafe; color: #1e40af; }
+  .vit-role { font-size: 0.79rem; color: #444; line-height: 1.55; margin-bottom: 10px; }
+  .vit-foods-title { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #b45309; margin-bottom: 6px; }
+  .vit-foods { display: flex; flex-wrap: wrap; gap: 5px; }
+  .food-chip { background: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; border-radius: 20px; font-size: 0.72rem; padding: 4px 10px; font-weight: 500; }
+  .vit-warning { margin-top: 10px; background: #fff1f2; border-radius: 8px; padding: 8px 10px; font-size: 0.74rem; color: #9f1239; border-left: 3px solid #f43f5e; line-height: 1.5; }
+  .checklist-section { background: white; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 8px rgba(0,0,0,0.08); }
+  .checklist-section h2 { font-size: 0.92rem; font-weight: 700; color: #92400e; margin-bottom: 10px; }
+  .checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #fef3c7; font-size: 0.79rem; color: #555; line-height: 1.5; }
+  .checklist-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .check-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .check-text strong { color: #1c1c1e; display: block; margin-bottom: 2px; font-size: 0.82rem; }
+  @media (min-width: 520px) {
+    .topbar, .section-switcher, .subtabs-wrapper, .content { padding-left: 20px; padding-right: 20px; }
+    .summary-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .vit-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    .bars-grid { min-width: 480px; }
+    .bar-label { width: 80px; font-size: 0.74rem; }
+    .bar-amount { width: 80px; font-size: 0.78rem; }
+  }
+  @media (min-width: 768px) {
+    .topbar, .section-switcher, .subtabs-wrapper, .content { padding-left: 28px; padding-right: 28px; }
+    .section-tab { flex: none; min-width: 200px; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <h1>🍼 Mon Projet Grossesse</h1>
+    <p>Simulation financière · Vitamines & Nutrition · 2026</p>
+    <div class="salary-bar">
+      <label>Salaire net</label>
+      <input type="number" id="salaire" value="2800" min="500" step="100" inputmode="numeric" oninput="refreshAll()">
+      <span>€/mois</span>
+    </div>
+  </div>
+</div>
+<div class="section-switcher">
+  <button class="section-tab finance active" onclick="setSection('finance')">💰 Simulation<br>Financière</button>
+  <button class="section-tab vitamine" onclick="setSection('vitamine')">🌿 Vitamines &<br>Nutrition</button>
+</div>
+<div class="subtabs-wrapper fin-bg" id="subTabsWrapper">
+  <div class="subtabs" id="subtabs"></div>
+</div>
+<div class="content fin-bg" id="content"></div>
+<script>
+const MOIS=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const COLORS={grossesse:'#3b82f6',prenatal:'#7c3aed',postnatal:'#a855f7',maintien70:'#f59e0b',maintien60:'#ef4444',travail:'#10b981'};
+const CONCEPTION_TABS=[{l:'Juin',y:2026,m:6},{l:'Juillet',y:2026,m:7},{l:'Août',y:2026,m:8},{l:'Sept.',y:2026,m:9},{l:'Oct.',y:2026,m:10},{l:'Nov.',y:2026,m:11},{l:'Déc.',y:2026,m:12},{l:'Janv.',y:2027,m:1},{l:'Févr.',y:2027,m:2},{l:'Mars',y:2027,m:3}];
+const VIT_TABS=[{l:'🌱 Avant',k:'avant'},{l:'🌿 T1',k:'t1'},{l:'🍃 T2',k:'t2'},{l:'🌸 T3',k:'t3'},{l:'📋 Tout',k:'all'}];
+const VITAMINES=[
+  {nom:'Acide Folique (B9)',dose:'400–800 µg/j',icon:'🟢',iconBg:'prenatal-bg',phase:['avant','t1'],tagType:['avant','pendant'],cardClass:'prenatal',role:"Essentiel pour la formation du tube neural (cerveau, colonne). Réduit le risque de spina bifida jusqu'à 70%. À commencer <strong>1 mois avant</strong> la conception.",aliments:['Épinards','Lentilles','Asperges','Brocoli','Haricots verts','Levure de bière'],warning:"Commence avant d'être enceinte — le tube neural se forme dans les 28 premiers jours."},
+  {nom:'Oméga-3 (DHA/EPA)',dose:'250 mg DHA/j min',icon:'🐟',iconBg:'grossesse-bg',phase:['avant','t1','t2','t3'],tagType:['avant','pendant'],cardClass:'both',role:"Développement du cerveau et de la rétine. Réduit le risque d'accouchement prématuré. Améliore l'humeur maternelle.",aliments:['Sardines','Maquereau','Saumon','Hareng','Noix','Graines de lin','Huile de colza'],warning:"Évite les gros poissons (thon, espadon) : trop riches en mercure."},
+  {nom:'Vitamine D',dose:'1000–2000 UI/j',icon:'☀️',iconBg:'orange-bg',phase:['avant','t1','t2','t3'],tagType:['avant','pendant'],cardClass:'both',role:"Fixation du calcium pour les os. Régule l'immunité. Carence très fréquente en France. Réduit le risque de pré-éclampsie.",aliments:['Saumon','Sardines','Maquereau','Œufs','Champignons shiitake','Foie de morue']},
+  {nom:'Fer',dose:'27 mg/j pendant grossesse',icon:'🔴',iconBg:'grossesse-bg',phase:['t2','t3'],tagType:['pendant'],cardClass:'grossesse',role:"Fabrication de l'hémoglobine. Les besoins doublent. Prévient l'anémie. Le volume sanguin augmente de 50%.",aliments:['Viande rouge','Boudin noir','Lentilles','Pois chiches','Épinards','Tofu','Amandes'],warning:"Prendre avec vitamine C. Évite café/thé pendant le repas."},
+  {nom:'Iode',dose:'220 µg/j',icon:'🌊',iconBg:'grossesse-bg',phase:['avant','t1','t2','t3'],tagType:['avant','pendant'],cardClass:'both',role:"Développement du cerveau et de la thyroïde. 1ère cause évitable de retard mental dans le monde.",aliments:['Algues (nori)','Moules','Cabillaud','Crevettes','Lait','Yaourt','Sel iodé']},
+  {nom:'Calcium',dose:'1000 mg/j',icon:'🦷',iconBg:'grossesse-bg',phase:['t2','t3'],tagType:['pendant'],cardClass:'grossesse',role:"Construction du squelette. Si apport insuffisant, le bébé puise dans les os maternels. Réduit crampes nocturnes.",aliments:['Lait','Yaourt','Fromage','Sardines (arêtes)','Amandes','Brocoli','Tofu']},
+  {nom:'Magnésium',dose:'300–400 mg/j',icon:'💚',iconBg:'prenatal-bg',phase:['avant','t1','t2','t3'],tagType:['avant','pendant'],cardClass:'prenatal',role:"Réduit crampes, fatigue, irritabilité. Régule la tension. Favorise le sommeil. Souvent carencé en période de stress.",aliments:['Chocolat noir 70%+','Amandes','Graines de courge','Épinards','Quinoa','Banane','Eau Hépar']},
+  {nom:'Vitamine B12',dose:'2,6 µg/j',icon:'🧬',iconBg:'both-bg',phase:['avant','t1','t2','t3'],tagType:['avant','pendant'],cardClass:'both',role:"Formation des globules rouges et du système nerveux. Indispensable pour les végétariennes et véganes.",aliments:['Viande','Poisson','Œufs','Produits laitiers','Levure nutritionnelle enrichie'],warning:"Régime végétalien : supplémentation indispensable — en parler au médecin."},
+  {nom:'Vitamine C',dose:'85 mg/j',icon:'🍊',iconBg:'orange-bg',phase:['avant','t1','t2','t3'],tagType:['avant','pendant'],cardClass:'both',role:"Améliore l'absorption du fer. Antioxydant. Participe à la formation du collagène du bébé.",aliments:['Kiwi','Poivron rouge','Fraises','Orange','Brocoli','Persil frais']},
+  {nom:'Zinc',dose:'11 mg/j',icon:'⚡',iconBg:'prenatal-bg',phase:['avant','t1'],tagType:['avant','pendant'],cardClass:'prenatal',role:"Crucial pour la fertilité et la qualité ovocytaire. Division cellulaire, croissance, immunité.",aliments:['Huîtres','Viande rouge','Graines de courge','Noix de cajou','Fromage']},
+  {nom:'Probiotiques',dose:'Selon souche',icon:'🦠',iconBg:'both-bg',phase:['avant','t1','t2','t3'],tagType:['avant','pendant'],cardClass:'both',role:"Équilibre du microbiote intestinal et vaginal. Le microbiote de la mère ensemence celui du bébé — un capital santé à vie.",aliments:['Yaourt nature','Kéfir','Choucroute crue','Kimchi','Miso','Kombucha']},
+  {nom:'Choline',dose:'450 mg/j',icon:'🧠',iconBg:'grossesse-bg',phase:['t1','t2','t3'],tagType:['pendant'],cardClass:'grossesse',role:"Développement du cerveau et de la mémoire. Complémentaire à l'acide folique. Souvent oubliée des suppléments.",aliments:['Œufs (jaune++)','Foie de bœuf','Poulet','Saumon','Brocoli','Shiitake','Soja']}
+];
+const CHECKLIST=[
+  {i:'📅',t:'3 mois avant la conception',d:'Commencer acide folique + iode + magnésium. Arrêter alcool et tabac. Bilan sanguin de fertilité.'},
+  {i:'🩺',t:'Dès que tu sais que tu es enceinte',d:'Consulter médecin/sage-femme. Déclarer la grossesse avant 14 SA à la CPAM et la CAF.'},
+  {i:'💊',t:'Suppléments à demander en prescription',d:'Acide folique 800 µg, vitamine D, iode. Un complément grossesse global peut être prescrit.'},
+  {i:'🚫',t:'À éviter absolument',d:'Alcool, tabac, vitamine A en excès, grands poissons (mercure), charcuterie crue (listéria), fromages au lait cru.'},
+  {i:'🌿',t:'Alimentation à privilégier',d:'Légumes verts, légumineuses, petits poissons gras, œufs, produits laitiers, fruits frais, céréales complètes.'}
+];
+let section='finance',finTab=1,vitTab=4;
+function addM(y,m,n){let mo=m-1+n;return{y:y+Math.floor(mo/12),m:mo%12+1};}
+function ml(y,m){return MOIS[(m-1)%12]+' '+y;}
+function getSal(){return parseFloat(document.getElementById('salaire').value)||2800;}
+function setSection(s){
+  section=s;
+  document.querySelectorAll('.section-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.section-tab.'+s).classList.add('active');
+  const sw=document.getElementById('subTabsWrapper'),ct=document.getElementById('content');
+  if(s==='finance'){sw.className='subtabs-wrapper fin-bg';ct.className='content fin-bg';}
+  else{sw.className='subtabs-wrapper vit-bg';ct.className='content vit-bg';}
+  renderSubTabs();renderContent();
+}
+function renderSubTabs(){
+  const c=document.getElementById('subtabs');
+  if(section==='finance'){
+    c.innerHTML=CONCEPTION_TABS.map((t,i)=>{
+      const a=addM(t.y,t.m,9);
+      return `<button class="subtab fin ${i===finTab?'active':''}" onclick="setFinTab(${i})">${t.l}${t.y===2027?"'27":''}<span class="sub-line">bébé ~${MOIS[(a.m-1)%12]} ${a.y}</span></button>`;
+    }).join('');
+  } else {
+    c.innerHTML=VIT_TABS.map((t,i)=>`<button class="subtab vit ${i===vitTab?'active':''}" onclick="setVitTab(${i})">${t.l}</button>`).join('');
+  }
+}
+function setFinTab(i){finTab=i;renderSubTabs();renderContent();}
+function setVitTab(i){vitTab=i;renderSubTabs();renderContent();}
+function refreshAll(){renderContent();}
+function renderContent(){section==='finance'?renderFinance():renderVitamines();}
+function buildTL(y,m,sal){
+  const tl=[];
+  for(let i=0;i<=16;i++){
+    const d=addM(y,m,i);let type,amt,lbl,caf=0,badge='';
+    if(i<=6){type='grossesse';amt=sal;lbl='Grossesse';if(i===6){caf=1093;badge='+1 093€ CAF';}}
+    else if(i<=8){type='prenatal';amt=sal;lbl='Congé prénatal';}
+    else if(i<=11){type='postnatal';amt=sal;lbl='Congé postnatal';}
+    else if(i===12){type='maintien70';amt=Math.round(sal*.7);lbl='Maintien 70%';}
+    else if(i===13){type='maintien60';amt=Math.round(sal*.6);lbl='Maintien 60%';}
+    else{type='travail';amt=sal;lbl='Reprise';}
+    tl.push({i,y:d.y,m:d.m,type,amt,lbl,caf,badge});
+  }
+  return tl;
+}
+function renderFinance(){
+  const t=CONCEPTION_TABS[finTab],sal=getSal(),tl=buildTL(t.y,t.m,sal);
+  const acc=addM(t.y,t.m,9),rep=addM(t.y,t.m,14),pre=addM(t.y,t.m,7);
+  const p1=sal-Math.round(sal*.7),p2=sal-Math.round(sal*.6);
+  document.getElementById('content').innerHTML=`
+    <div class="summary-grid">
+      <div class="card green"><div class="card-title">Début congé</div><div class="card-value">${ml(pre.y,pre.m)}</div><div class="card-sub">6 sem. avant accouchement</div></div>
+      <div class="card blue"><div class="card-title">Accouchement</div><div class="card-value">${ml(acc.y,acc.m)}</div><div class="card-sub">${t.l} + 9 mois</div></div>
+      <div class="card orange"><div class="card-title">Reprise travail</div><div class="card-value">${ml(rep.y,rep.m)}</div><div class="card-sub">Après 2 mois progressifs</div></div>
+      <div class="card pink"><div class="card-title">Perte post-congé</div><div class="card-value">-${(p1+p2).toLocaleString('fr-FR')} €</div><div class="card-sub">70% puis 60%</div></div>
+    </div>
+    <div class="chart-section">
+      <div class="chart-header">
+        <h2>📊 Timeline mois par mois</h2>
+        <div class="legend-row">${[['grossesse','Grossesse'],['prenatal','Prénatal'],['postnatal','Postnatal'],['maintien70','70%'],['maintien60','60%'],['travail','Reprise']].map(([k,l])=>`<div class="legend-item"><div class="legend-dot" style="background:${COLORS[k]}"></div>${l}</div>`).join('')}</div>
+      </div>
+      <div class="bars-container"><div class="bars-grid">${renderBars(tl,sal)}</div></div>
+    </div>
+    ${renderCompare(sal)}
+    <div class="notes-section"><h3>⚠️ Points importants</h3><ul>
+      <li><strong>Convention collective :</strong> ton employeur peut compléter l'IJ pour 100% net.</li>
+      <li><strong>Plafond Sécu :</strong> IJ plafonnée à 4 005 €/mois brut (2026).</li>
+      <li><strong>Prime CAF :</strong> 1 093 € nets au 7e mois, sous conditions de ressources.</li>
+      <li><strong>Congé parental :</strong> jusqu'à 3 ans possible, sans IJ Sécu (PAJE ~183€/mois).</li>
+    </ul></div>`;
+}
+function renderBars(tl,sal){
+  const max=sal*1.05;
+  const ph={0:'🤰 GROSSESSE',7:'🏠 CONGÉ PRÉNATAL (6 sem.)',9:'👶 CONGÉ POSTNATAL (10 sem.)',12:'🔄 RETOUR PROGRESSIF',14:'✅ REPRISE COMPLÈTE'};
+  return tl.map(({i,y,m,type,amt,lbl,caf,badge})=>{
+    const head=ph[i]?`<div class="phase-header">${ph[i]}</div>`:'';
+    const bm=i===9?`<div class="birth-marker"><div class="birth-line"></div>👶 Accouchement ~${ml(y,m)}<div class="birth-line"></div></div>`:'';
+    const pct=Math.min(100,(amt/max)*100),col=COLORS[type]||'#999';
+    const badgeHtml=badge?`<span class="bar-tag">${badge}</span>`:'';
+    const cafHtml=caf?`<span class="caf-pill">+CAF</span>`:'';
+    return `${head}${bm}<div class="bar-row"><div class="bar-label">${ml(y,m)}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}">${pct>22?lbl:''}${badgeHtml}</div></div><div class="bar-amount">${amt.toLocaleString('fr-FR')} €${cafHtml}</div></div>`;
+  }).join('');
+}
+function renderCompare(sal){
+  const rows=CONCEPTION_TABS.map((t,i)=>{
+    const acc=addM(t.y,t.m,9),pre=addM(t.y,t.m,7),rep=addM(t.y,t.m,14),a=i===finTab;
+    return `<tr class="${a?'active-row':''}"><td>${a?'▶ ':''}${t.l}${t.y!==2026?' '+t.y:''}</td><td class="${a?'highlight':''}">${ml(pre.y,pre.m)}</td><td class="${a?'highlight':''}">${ml(acc.y,acc.m)}</td><td class="${a?'highlight':''}">${ml(rep.y,rep.m)}</td><td class="${a?'highlight':''}">${Math.round(sal*.7).toLocaleString('fr-FR')} €</td><td class="${a?'highlight':''}">${Math.round(sal*.6).toLocaleString('fr-FR')} €</td></tr>`;
+  }).join('');
+  return `<div class="compare-section"><h2>📅 Comparatif tous les scénarios</h2><div class="compare-scroll"><table class="compare-table"><thead><tr><th>Scénario</th><th>Prénatal</th><th>Accouche.</th><th>Reprise</th><th>Mois 70%</th><th>Mois 60%</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function renderVitamines(){
+  const vk=VIT_TABS[vitTab].k,filtered=vk==='all'?VITAMINES:VITAMINES.filter(v=>v.phase.includes(vk));
+  const phaseDesc={avant:"Ces nutriments sont à intégrer <strong>avant même la conception</strong> — 1 à 3 mois avant d'essayer.",t1:"Le 1er trimestre est la période la plus critique. Formation de tous les organes.",t2:"Au 2e trimestre, le bébé grossit rapidement. Besoins en fer, calcium et oméga-3 augmentent.",t3:"Au 3e trimestre, le bébé constitue ses réserves de fer, calcium et vitamine D.",all:"Vue d'ensemble de tous les nutriments essentiels."};
+  const cards=filtered.map(v=>{
+    const tags=v.tagType.map(t=>t==='avant'?`<span class="vit-tag avant">Avant conception</span>`:t==='pendant'?`<span class="vit-tag pendant">Grossesse</span>`:'').join('');
+    const foods=v.aliments.map(f=>`<span class="food-chip">${f}</span>`).join('');
+    const warn=v.warning?`<div class="vit-warning">⚠️ ${v.warning}</div>`:'';
+    return `<div class="vit-card ${v.cardClass}"><div class="vit-card-header"><div class="vit-icon ${v.iconBg}">${v.icon}</div><div><div class="vit-name">${v.nom}</div><div class="vit-dose">💊 ${v.dose}</div></div></div><div class="vit-tags">${tags}</div><div class="vit-role">${v.role}</div><div class="vit-foods-title">🍽️ Sources alimentaires</div><div class="vit-foods">${foods}</div>${warn}</div>`;
+  }).join('');
+  document.getElementById('content').innerHTML=`
+    <div class="vit-intro"><h2>${VIT_TABS[vitTab].l}</h2><p>${phaseDesc[vk]}</p></div>
+    <div class="vit-grid">${cards}</div>
+    <div class="checklist-section"><h2>✅ Checklist pratique</h2>${CHECKLIST.map(c=>`<div class="checklist-item"><span class="check-icon">${c.i}</span><div class="check-text"><strong>${c.t}</strong>${c.d}</div></div>`).join('')}</div>`;
+}
+renderSubTabs();renderContent();
+</script>
+</body>
+</html>
